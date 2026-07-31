@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Low-GI Grocery List & Air Fryer Recipes</title>
+  <style>
+    :root {
+      --bg: #f7f8f3;
+      --surface: rgba(255,255,255,.92);
+      --surface-2: #eef3e7;
+      --ink: #233129;
+      --muted: #68756d;
+      --brand: #567a5b;
+      --brand-dark: #38533d;
+      --accent: #d97745;
+      --line: #dfe6dc;
+      --shadow: 0 18px 45px rgba(50, 75, 57, .12);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, #e6efdd 0, transparent 34%),
+        radial-gradient(circle at bottom right, #f6dfd1 0, transparent 30%),
+        var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.55;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .page {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 26px 0 64px;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 30px;
+      padding: clamp(28px, 5vw, 58px);
+      color: white;
+      background:
+        linear-gradient(135deg, rgba(50,80,57,.96), rgba(96,132,94,.92)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='rgba(255,255,255,.08)' stroke-width='2'%3E%3Cpath d='M16 81c24-47 73-69 128-45M12 108c39-36 86-47 136-24M40 145c22-31 56-51 94-58'/%3E%3C/g%3E%3C/svg%3E");
+      box-shadow: var(--shadow);
+    }
+
+    .hero::after {
+      content: "🥗";
+      position: absolute;
+      right: 4%;
+      bottom: -10px;
+      font-size: clamp(90px, 15vw, 180px);
+      opacity: .18;
+      transform: rotate(-9deg);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: 999px;
+      background: rgba(255,255,255,.1);
+      font-size: .82rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 760px;
+      margin: 18px 0 12px;
+      font-size: clamp(2.25rem, 6vw, 5rem);
+      line-height: .98;
+      letter-spacing: -.05em;
+    }
+
+    .hero p {
+      max-width: 690px;
+      margin: 0;
+      color: rgba(255,255,255,.86);
+      font-size: clamp(1rem, 2vw, 1.18rem);
+    }
+
+    .quick-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .quick-nav a, .print-btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 15px;
+      background: white;
+      color: var(--brand-dark);
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0,0,0,.08);
+    }
+
+    .quick-nav a:hover, .print-btn:hover { transform: translateY(-1px); }
+
+    section { margin-top: 28px; }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: end;
+      margin-bottom: 14px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: clamp(1.55rem, 3vw, 2.35rem);
+      letter-spacing: -.035em;
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 560px;
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .grocery-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid rgba(223,230,220,.95);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .grocery-card {
+      padding: 20px;
+    }
+
+    .grocery-card h3 {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    .check-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    .check-list label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      color: #35423a;
+    }
+
+    .check-list input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--brand);
+    }
+
+    .seasoning-panel {
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      overflow: hidden;
+    }
+
+    .seasoning-copy {
+      padding: clamp(22px, 4vw, 38px);
+    }
+
+    .seasoning-copy h3 {
+      margin: 0 0 8px;
+      font-size: 1.45rem;
+    }
+
+    .pill-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 18px;
+    }
+
+    .pill {
+      padding: 8px 11px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid #d7e2d2;
+      font-size: .92rem;
+      font-weight: 700;
+    }
+
+    .formula {
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: linear-gradient(160deg, #d26e3c, #a74b30);
+      color: white;
+    }
+
+    .formula strong {
+      font-size: 1.25rem;
+      margin-bottom: 8px;
+    }
+
+    .formula ol { margin: 10px 0 0; padding-left: 20px; }
+    .formula li + li { margin-top: 7px; }
+
+    .recipe-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .recipe-card {
+      overflow: hidden;
+    }
+
+    .recipe-top {
+      min-height: 118px;
+      padding: 22px;
+      color: white;
+      position: relative;
+      display: flex;
+      align-items: end;
+      background: linear-gradient(135deg, var(--brand-dark), var(--brand));
+    }
+
+    .recipe-top.salmon { background: linear-gradient(135deg, #b44e38, #e5825d); }
+    .recipe-top.steak { background: linear-gradient(135deg, #4f3028, #8c5947); }
+    .recipe-top.pork { background: linear-gradient(135deg, #845142, #bd7a5e); }
+    .recipe-top.eggs { background: linear-gradient(135deg, #b78d2d, #e4bd4b); }
+    .recipe-top.sardines { background: linear-gradient(135deg, #3b6577, #5b94a6); }
+    .recipe-top.veg { background: linear-gradient(135deg, #426e47, #75a066); }
+
+    .recipe-top .emoji {
+      position: absolute;
+      right: 18px;
+      top: 12px;
+      font-size: 54px;
+      opacity: .28;
+    }
+
+    .recipe-top h3 {
+      margin: 0;
+      font-size: 1.42rem;
+      letter-spacing: -.02em;
+    }
+
+    .recipe-body {
+      padding: 20px;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .meta span {
+      padding: 6px 9px;
+      border-radius: 999px;
+      background: #f1f4ef;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .82rem;
+      font-weight: 800;
+    }
+
+    .recipe-body h4 {
+      margin: 15px 0 7px;
+      font-size: .95rem;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--brand-dark);
+    }
+
+    .recipe-body ul, .recipe-body ol {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .recipe-body li + li { margin-top: 4px; }
+
+    .rotation {
+      overflow: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+      background: var(--surface);
+    }
+
+    th, td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+    }
+
+    th {
+      color: var(--brand-dark);
+      background: #edf2e8;
+      font-size: .85rem;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .note {
+      margin-top: 18px;
+      padding: 18px 20px;
+      border-left: 5px solid var(--accent);
+      background: #fff7f1;
+      border-radius: 14px;
+      color: #634636;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      margin-top: 30px;
+      font-size: .9rem;
+    }
+
+    @media (max-width: 900px) {
+      .grocery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .seasoning-panel, .recipe-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 560px) {
+      .page { width: min(100% - 20px, 1180px); padding-top: 10px; }
+      .hero { border-radius: 22px; }
+      .grocery-grid { grid-template-columns: 1fr; }
+      .section-head { align-items: start; flex-direction: column; }
+      .quick-nav { gap: 8px; }
+      .quick-nav a, .print-btn { width: 100%; text-align: center; }
+    }
+
+    @media print {
+      body { background: white; }
+      .page { width: 100%; padding: 0; }
+      .hero { box-shadow: none; }
+      .quick-nav, .print-btn { display: none; }
+      .card { box-shadow: none; break-inside: avoid; }
+      .recipe-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <span class="eyebrow">Simple • Low-GI • Meal-prep friendly</span>
+      <h1>Grocery List & Air Fryer Recipe Guide</h1>
+      <p>A practical one-page guide for proteins, vegetables, versatile seasonings, and easy meals that keep added sugar and refined carbohydrates low.</p>
+      <nav class="quick-nav">
+        <a href="#grocery">Grocery list</a>
+        <a href="#seasonings">Seasonings</a>
+        <a href="#recipes">Recipes</a>
+        <a href="#snacks">Snacks</a>
+        <a href="#rotation">Weekly rotation</a>
+        <button class="print-btn" onclick="window.print()">Print page</button>
+      </nav>
+    </header>
+
+    <section id="grocery">
+      <div class="section-head">
+        <div>
+          <h2>Grocery checklist</h2>
+          <p>Tap items as you shop. Your selections stay checked until the page is refreshed.</p>
+        </div>
+      </div>
+
+      <div class="grid grocery-grid">
+        <article class="card grocery-card">
+          <h3>🥩 Proteins</h3>
+          <ul class="check-list">
+            <li><label><input type="checkbox"> Eggs</label></li>
+            <li><label><input type="checkbox"> Chicken breast</label></li>
+            <li><label><input type="checkbox"> Chicken thigh</label></li>
+            <li><label><input type="checkbox"> Pork chops</label></li>
+            <li><label><input type="checkbox"> Ground pork</label></li>
+            <li><label><input type="checkbox"> Salmon</label></li>
+            <li><label><input type="checkbox"> Sardines</label></li>
+            <li><label><input type="checkbox"> Steak</label></li>
+            <li><label><input type="checkbox"> Tofu</label></li>
+          </ul>
+        </article>
+
+        <article class="card grocery-card">
+          <h3>🥬 Vegetables</h3>
+          <ul class="check-list">
+            <li><label><input type="checkbox"> Bok choy / pechay</label></li>
+            <li><label><input type="checkbox"> Spinach</label></li>
+            <li><label><input type="checkbox"> Cucumber</label></li>
+            <li><label><input type="checkbox"> Tomatoes</label></li>
+            <li><label><input type="checkbox"> Okra</label></li>
+            <li><label><input type="checkbox"> Cabbage</label></li>
+            <li><label><input type="checkbox"> Asparagus</label></li>
+            <li><label><input type="checkbox"> Mushrooms</label></li>
+            <li><label><input type="checkbox"> Broccoli</label></li>
+            <li><label><input type="checkbox"> Cauliflower</label></li>
+          </ul>
+        </article>
+
+        <article class="card grocery-card">
+          <h3>🍋 Fresh extras</h3>
+          <ul class="check-list">
+            <li><label><input type="checkbox"> Spring onions</label></li>
+            <li><label><input type="checkbox"> Ginger</label></li>
+            <li><label><input type="checkbox"> Garlic</label></li>
+            <li><label><input type="checkbox"> Onions</label></li>
+            <li><label><input type="checkbox"> Lemons</label></li>
+            <li><label><input type="checkbox"> Avocados</label></li>
+            <li><label><input type="checkbox"> Blueberries</label></li>
+            <li><label><input type="checkbox"> Bell peppers</label></li>
+            <li><label><input type="checkbox"> Zucchini</label></li>
+          </ul>
+        </article>
+
+        <article class="card grocery-card">
+          <h3>🧂 Pantry</h3>
+          <ul class="check-list">
+            <li><label><input type="checkbox"> Olive oil</label></li>
+            <li><label><input type="checkbox"> Low-sodium soy sauce</label></li>
+            <li><label><input type="checkbox"> Worcestershire sauce</label></li>
+            <li><label><input type="checkbox"> Dijon mustard</label></li>
+            <li><label><input type="checkbox"> Apple cider vinegar</label></li>
+            <li><label><input type="checkbox"> Shirataki rice</label></li>
+            <li><label><input type="checkbox"> Black rice</label></li>
+            <li><label><input type="checkbox"> Sesame seeds</label></li>
+            <li><label><input type="checkbox"> Plain Greek yogurt</label></li>
+            <li><label><input type="checkbox"> Natural peanut butter</label></li>
+            <li><label><input type="checkbox"> Chia seeds</label></li>
+            <li><label><input type="checkbox"> Almonds or walnuts</label></li>
+            <li><label><input type="checkbox"> 85–90% dark chocolate</label></li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="seasonings">
+      <div class="section-head">
+        <div>
+          <h2>Versatile air-fryer seasonings</h2>
+          <p>These ingredients can cover nearly every protein and vegetable on the list.</p>
+        </div>
+      </div>
+
+      <div class="card seasoning-panel">
+        <div class="seasoning-copy">
+          <h3>Starter spice rack</h3>
+          <div class="pill-wrap">
+            <span class="pill">Salt</span>
+            <span class="pill">Black pepper</span>
+            <span class="pill">Garlic powder</span>
+            <span class="pill">Onion powder</span>
+            <span class="pill">Smoked paprika</span>
+            <span class="pill">Italian seasoning</span>
+            <span class="pill">Oregano</span>
+            <span class="pill">Thyme</span>
+            <span class="pill">Chili flakes</span>
+            <span class="pill">Cayenne</span>
+            <span class="pill">Low-sodium soy sauce</span>
+            <span class="pill">Dijon mustard</span>
+            <span class="pill">Lemon juice</span>
+            <span class="pill">Olive oil</span>
+          </div>
+        </div>
+        <aside class="formula">
+          <strong>The easy seasoning formula</strong>
+          <ol>
+            <li>Lightly coat the protein with olive oil.</li>
+            <li>Add salt, pepper, garlic powder, and one flavor theme.</li>
+            <li>Rest for 10–30 minutes when time allows.</li>
+            <li>Air fry, flipping thicker pieces halfway through.</li>
+          </ol>
+        </aside>
+      </div>
+    </section>
+
+    <section id="recipes">
+      <div class="section-head">
+        <div>
+          <h2>Simple recipes</h2>
+          <p>Fast combinations with minimal preparation and easy-to-find ingredients.</p>
+        </div>
+      </div>
+
+      <div class="grid recipe-grid">
+        <article class="card recipe-card">
+          <div class="recipe-top">
+            <span class="emoji">🍗</span>
+            <h3>Garlic Herb Chicken Breast</h3>
+          </div>
+          <div class="recipe-body">
+            <div class="meta"><span>190°C</span><span>12–16 min</span><span>Flip halfway</span></div>
+            <h4>Seasoning</h4>
+            <ul>
+              <li>Olive oil</li><li>Garlic powder</li><li>Onion powder</li>
+              <li>Italian seasoning</li><li>Salt and black pepper</li>
+            </ul>
+            <h4>Method</h4>
+            <ol>
+              <li>Pound thick sections slightly for even cooking.</li>
+              <li>Coat with oil and season generously.</li>
+              <li>Air fry until cooked through; rest 5 minutes before slicing.</li>
+            </ol>
+          </div>
+        </article>
+
+        <article class="card recipe-card">
+          <div class="recipe-top salmon">
+            <span class="emoji">🐟</span>
+            <h3>Lemon Garlic Salmon</h3>
+          </div>
+          <div class="recipe-body">
+            <div class="meta"><span>190°C</span><span>7–10 min</span><span>Skin-side down</span></div>
+            <h4>Seasoning</h4>
+            <ul>
+              <li>Lemon juice</li><li>Garlic powder or minced garlic</li>
+              <li>Olive oil</li><li>Salt and black pepper</li>
+            </ul>
+            <h4>Method</h4>
+            <ol>
+              <li>Pat the salmon dry and season.</li>
+              <li>Air fry skin-side down without flipping.</li>
+              <li>Finish with fresh lemon and serve with asparagus or bok choy.</li>
+            </ol>
+          </div>
+        </article>
+
+        <article class="card recipe-card">
+          <div class="recipe-top steak">
+            <span class="emoji">🥩</span>
+            <h3>Classic Pepper Steak</h3>
+          </div>
+          <div class="recipe-body">
+            <div class="meta"><span>200°C</span><span>8–14 min</span><span>Depends on thickness</span></div>
+            <h4>Seasoning</h4>
+            <ul>
+              <li>Salt</li><li>Coarsely ground black pepper</li>
+              <li>Garlic powder</li><li>Optional rosemary or thyme</li>
+            </ul>
+            <h4>Method</h4>
+            <ol>
+              <li>Bring the steak closer to room temperature and pat dry.</li>
+              <li>Season well and air fry, flipping halfway.</li>
+              <li>Rest 5–10 minutes before cutting.</li>
+            </ol>
+          </div>
+        </article>
+
+        <article class="card recipe-card">
+          <div class="recipe-top pork">
+            <span class="emoji">🍖</span>
+            <h3>Smoky Paprika Pork Chop</h3>
+          </div>
+          <div class="recipe-body">
+            <div class="meta"><span>190°C</span><span>10–15 min</span><span>Flip halfway</span></div>
+            <h4>Seasoning</h4>
+            <ul>
+              <li>Smoked paprika</li><li>Garlic powder</li>
+              <li>Onion powder</li><li>Salt and black pepper</li>
+            </ul>
+            <h4>Method</h4>
+            <ol>
+              <li>Lightly coat the pork chop in olive oil.</li>
+              <li>Rub with the seasoning mixture.</li>
+              <li>Air fry until cooked through; rest before serving.</li>
+            </ol>
+          </div>
+        </article>
+
+        <article class="card recipe-card">
+          <div class="recipe-top eggs">
+            <span class="emoji">🥚</span>
+            <h3>Soy-Ginger Mayak Eggs</h3>
+          </div>
+          <div class="recipe-body">
+            <div class="meta"><span>Meal prep</span><span>Serve chilled</span><span>Low added sugar</span></div>
+            <h4>Marinade</h4>
+            <ul>
+              <li>Low-sodium soy sauce</li><li>Water</li><li>Garlic</li>
+              <li>Spring onion</li><li>Ginger</li><li>Sesame seeds</li>
+            </ul>
+            <h4>Method</h4>
+            <ol>
+              <li>Soft- or hard-boil eggs and peel.</li>
+              <li>Combine the marinade ingredients.</li>
+              <li>Refrigerate the eggs in the marinade for several hours.</li>
+            </ol>
+          </div>
+        </article>
+
+        <article class="card recipe-card">
+          <div class="recipe-top sardines">
+            <span class="emoji">🥫</span>
+            <h3>Sardine, Spinach & Egg Skillet</h3>
+          </div>
+          <div class="recipe-body">
+            <div class="meta"><span>10 min</span><span>One pan</span><span>High protein</span></div>
+            <h4>Ingredients</h4>
+            <ul>
+              <li>Sardines</li><li>Eggs</li><li>Spinach</li>
+              <li>Garlic</li><li>Black pepper</li>
+            </ul>
+            <h4>Method</h4>
+            <ol>
+              <li>Sauté garlic and spinach briefly.</li>
+              <li>Add sardines and warm through.</li>
+              <li>Add beaten eggs and cook gently until set.</li>
+            </ol>
+          </div>
+        </article>
+
+        <article class="card recipe-card">
+          <div class="recipe-top">
+            <span class="emoji">🍢</span>
+            <h3>Soy-Garlic Chicken Thigh</h3>
+          </div>
+          <div class="recipe-body">
+            <div class="meta"><span>190°C</span><span>16–20 min</span><span>Flip halfway</span></div>
+            <h4>Marinade</h4>
+            <ul>
+              <li>Low-sodium soy sauce</li><li>Garlic</li><li>Ginger</li>
+              <li>Black pepper</li><li>Small splash of vinegar</li>
+            </ul>
+            <h4>Method</h4>
+            <ol>
+              <li>Marinate for at least 20 minutes.</li>
+              <li>Drain excess marinade before air frying.</li>
+              <li>Cook until browned and fully cooked inside.</li>
+            </ol>
+          </div>
+        </article>
+
+        <article class="card recipe-card">
+          <div class="recipe-top veg">
+            <span class="emoji">🥦</span>
+            <h3>Air-Fried Garlic Vegetables</h3>
+          </div>
+          <div class="recipe-body">
+            <div class="meta"><span>185°C</span><span>7–12 min</span><span>Shake basket</span></div>
+            <h4>Best choices</h4>
+            <ul>
+              <li>Broccoli</li><li>Asparagus</li><li>Mushrooms</li>
+              <li>Zucchini</li><li>Bell peppers</li>
+            </ul>
+            <h4>Method</h4>
+            <ol>
+              <li>Toss vegetables with olive oil, garlic powder, salt, and pepper.</li>
+              <li>Air fry in a single layer.</li>
+              <li>Shake once and finish with lemon juice.</li>
+            </ol>
+          </div>
+        </article>
+      </div>
+    </section>
+
+
+    <section id="snacks">
+      <div class="section-head">
+        <div>
+          <h2>Diabetes-friendly snacks</h2>
+          <p>Choose snacks built around protein, fiber, and healthy fats. Portions still matter, especially for fruit, nuts, yogurt, and legumes.</p>
+        </div>
+      </div>
+
+      <div class="grid recipe-grid">
+        <article class="card grocery-card">
+          <h3>🥇 Best everyday choices</h3>
+          <ul class="check-list">
+            <li><label><input type="checkbox"> 1–2 boiled eggs</label></li>
+            <li><label><input type="checkbox"> Plain Greek yogurt, unsweetened</label></li>
+            <li><label><input type="checkbox"> Cheese with cucumber slices</label></li>
+            <li><label><input type="checkbox"> Tuna or salmon packet</label></li>
+            <li><label><input type="checkbox"> Leftover chicken breast</label></li>
+            <li><label><input type="checkbox"> Edamame</label></li>
+            <li><label><input type="checkbox"> Avocado with salt and pepper</label></li>
+          </ul>
+        </article>
+
+        <article class="card grocery-card">
+          <h3>🥜 Crunchy snacks</h3>
+          <ul class="check-list">
+            <li><label><input type="checkbox"> Almonds or walnuts, 25–30 g</label></li>
+            <li><label><input type="checkbox"> Pistachios or pecans, small handful</label></li>
+            <li><label><input type="checkbox"> Seaweed snacks</label></li>
+            <li><label><input type="checkbox"> Parmesan crisps</label></li>
+            <li><label><input type="checkbox"> Roasted chickpeas, small serving</label></li>
+            <li><label><input type="checkbox"> Air-popped popcorn, small portion</label></li>
+          </ul>
+        </article>
+
+        <article class="card grocery-card">
+          <h3>🍓 Sweet cravings</h3>
+          <ul class="check-list">
+            <li><label><input type="checkbox"> Blueberries, about ½ cup</label></li>
+            <li><label><input type="checkbox"> Strawberries</label></li>
+            <li><label><input type="checkbox"> 1–2 squares of 85–90% dark chocolate</label></li>
+            <li><label><input type="checkbox"> Greek yogurt with cinnamon</label></li>
+            <li><label><input type="checkbox"> Chia pudding with unsweetened milk</label></li>
+            <li><label><input type="checkbox"> Apple slices with natural peanut butter</label></li>
+          </ul>
+        </article>
+
+        <article class="card grocery-card">
+          <h3>🛒 Convenient options</h3>
+          <ul class="check-list">
+            <li><label><input type="checkbox"> String cheese or Babybel</label></li>
+            <li><label><input type="checkbox"> Cottage cheese</label></li>
+            <li><label><input type="checkbox"> Low-sugar beef jerky</label></li>
+            <li><label><input type="checkbox"> Smoked salmon and cucumber</label></li>
+            <li><label><input type="checkbox"> Natural peanut butter</label></li>
+            <li><label><input type="checkbox"> Plain pork rinds, occasional</label></li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="card seasoning-panel" style="margin-top:16px;">
+        <div class="seasoning-copy">
+          <h3>Easy snack combinations</h3>
+          <div class="pill-wrap">
+            <span class="pill">Egg + cucumber</span>
+            <span class="pill">Cheese + tomato</span>
+            <span class="pill">Greek yogurt + cinnamon</span>
+            <span class="pill">Avocado + tuna</span>
+            <span class="pill">Celery + peanut butter</span>
+            <span class="pill">Smoked salmon + cucumber</span>
+            <span class="pill">Blueberries + walnuts</span>
+            <span class="pill">Edamame + chili flakes</span>
+          </div>
+        </div>
+        <aside class="formula">
+          <strong>Simple snack rule</strong>
+          <ol>
+            <li>Start with protein or healthy fat.</li>
+            <li>Add a fiber-rich vegetable or small fruit portion.</li>
+            <li>Avoid drinking carbohydrates such as juice.</li>
+            <li>Check your glucose response when trying a new snack.</li>
+          </ol>
+        </aside>
+      </div>
+
+      <div class="note">
+        <strong>Limit or avoid:</strong> fruit juice, dried fruit, sweetened yogurt, granola bars, rice crackers, regular biscuits, cookies, and large portions of popcorn or chickpeas. “No added sugar” does not always mean low carbohydrate.
+      </div>
+    </section>
+
+    <section id="rotation">
+      <div class="section-head">
+        <div>
+          <h2>Easy weekly rotation</h2>
+          <p>Use this as a starting point, then swap vegetables depending on availability.</p>
+        </div>
+      </div>
+
+      <div class="card rotation">
+        <table>
+          <thead>
+            <tr><th>Day</th><th>Main protein</th><th>Vegetable side</th><th>Optional extra</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Monday</td><td>Garlic herb chicken</td><td>Bok choy</td><td>Shirataki rice</td></tr>
+            <tr><td>Tuesday</td><td>Lemon garlic salmon</td><td>Asparagus</td><td>Cucumber salad</td></tr>
+            <tr><td>Wednesday</td><td>Pepper steak</td><td>Garlic mushrooms</td><td>Avocado</td></tr>
+            <tr><td>Thursday</td><td>Soy-garlic chicken thigh</td><td>Broccoli</td><td>Black rice, small portion</td></tr>
+            <tr><td>Friday</td><td>Smoky pork chop</td><td>Steamed cabbage</td><td>Lemon water</td></tr>
+            <tr><td>Saturday</td><td>Cajun-style salmon</td><td>Tomato and cucumber</td><td>Blueberries</td></tr>
+            <tr><td>Sunday</td><td>Sardine and egg skillet</td><td>Spinach</td><td>Tofu or avocado</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note">
+        <strong>Cooking note:</strong> Air-fryer times vary by appliance and thickness. For food safety, verify doneness with a thermometer rather than relying only on time.
+      </div>
+    </section>
+
+    <footer>
+      Built as a practical grocery and meal-prep guide • Refresh the page to reset the checklist
+    </footer>
+  </main>
+</body>
+</html>
